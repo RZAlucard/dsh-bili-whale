@@ -37,6 +37,8 @@ result.dmGapSec = Math.max(0, Number(result.dmGapSec) || 0)
   return result
 }
 const isBili = u => u.hostname === 'bilibili.com' || u.hostname.endsWith('.bilibili.com')
+  || u.hostname === 'bilibili.tv' || u.hostname.endsWith('.bilibili.tv')
+  || u.hostname === 'biliintl.com' || u.hostname.endsWith('.biliintl.com')
 export class TrafficError extends Error { constructor(message) { super(message); this.name = 'TrafficError'; this.code = 'BILI_TRAFFIC_PAUSED' } }
 
 // One state and lock per local plugin data directory, shared by CLI children and

@@ -31,9 +31,11 @@ export function loadCred() {
   }
   const clean = (v) => String(v ?? '').replace(/^["'\s]+|["'\s]+$/g, '')
   return {
+    region: j.region === 'intl' ? 'intl' : 'cn',
     sessdata: clean(j.sessdata),
     bili_jct: clean(j.bili_jct),
     buvid3: clean(j.buvid3),
+    cookies: j.cookies && typeof j.cookies === 'object' && !Array.isArray(j.cookies) ? j.cookies : null,
   }
 }
 
