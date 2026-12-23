@@ -37,7 +37,7 @@ try {
     })).json()
     credOk = user.code === 0 && user.data?.is_login === true
     credNote = credOk
-      ? `已登录：${user.data.nickname}（mid ${user.data.mid}）`
+      ? `已登录：${user.data.nickname}（UID ${user.data.mid}）`
       : `cookie 无效：code=${user.code} ${user.message ?? ''} —— 重新在 www.bilibili.tv 登录后复制一次`
   } else {
     const miss = ['sessdata', 'bili_jct'].filter((k) => !c[k] || !String(c[k]).trim())
@@ -48,7 +48,7 @@ try {
       })).json()
       credOk = nav.code === 0 && !!nav.data?.isLogin
       credNote = credOk
-        ? `已登录：${nav.data.uname}（mid ${nav.data.mid}）`
+        ? `已登录：${nav.data.uname}（UID ${nav.data.mid}）`
         : `cookie 无效：code=${nav.code} ${nav.message ?? ''} —— 重新复制一次（选"长期/记住我"）`
     }
   }
