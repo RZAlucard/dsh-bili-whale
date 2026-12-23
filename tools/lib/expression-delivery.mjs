@@ -3,8 +3,12 @@
 export function shareText(text,ownerName) {
   if(!ownerName)throw Error('分享需要 owner.name；请先在设置页填写主人昵称')
   const prefix='@'+ownerName,body=String(text).trim()
-  if(body===prefix||body.startsWith(prefix+' ')||body.startsWith(prefix+'\n'))return body
-  if(body.includes('@'))throw Error('分享草稿已有其他 @；请明确目标后修改一次，或放弃')
+  // 允许同时 @ 多个人：正文里已出现 @主人（后面跟空白或结尾）就原样保留，
+  // 其他人（@某某）可以写在任意位置；没有 @主人 时自动把 @主人 补在开头。
+  for(let i=body.indexOf(prefix);i>=0;i=body.indexOf(prefix,i+1)){
+    const after=body[i+prefix.length]
+    if(after===undefined||/\s/.test(after))return body
+  }
   return prefix+' '+body
 }
 export function freezeDelivery(draft,cfg={}) {
