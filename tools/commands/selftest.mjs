@@ -38,7 +38,7 @@ try {
   current = config()
   lifeConfig(current.life)
   line(OK, '配置文件', configPath)
-  line(current.self?.mid ? OK : NO, 'B 站账号', current.self?.mid ?? '请在「角色与账号」扫码登录')
+  line(current.self?.mid ? OK : NO, 'B 站账号', current.self?.mid ?? '请在「角色与账号」导入 Cookie')
   line(current.owner?.mid ? OK : NO, '主人 UID', current.owner?.mid ?? '请在「角色与账号」填写主人 UID')
 } catch {
   line(NO, '配置文件', configPath + '（缺失或不合法，请检查「设置 → 养鱼」）')

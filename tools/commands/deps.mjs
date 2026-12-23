@@ -14,6 +14,8 @@ import { readSchedulerHealth } from '../../lib/scheduler-health.js'
 import path from 'node:path'
 import { ffmpegInfo } from '../lib/ffmpeg.mjs'
 import { apiState } from '../lib/bili-api.mjs'
+import { cookiesToHeader } from '../../lib/credentials.js'
+import { createProxyFetch, detectProxyUrl } from '../lib/proxy-fetch.mjs'
 
 const cred = path.join(HOME, '.bili-ai', 'credentials.json')
 const asJson = process.argv.includes('--json')
@@ -25,16 +27,30 @@ const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML,
 let credOk = false, credNote = ''
 try {
   const c = JSON.parse(fs.readFileSync(cred, 'utf8'))
-  const miss = ['sessdata', 'bili_jct'].filter((k) => !c[k] || !String(c[k]).trim())
-  if (miss.length) { credNote = `缺字段：${miss.join(', ')}` }
-  else {
-    const nav = await (await fetch('https://api.bilibili.com/x/web-interface/nav', {
-      headers: { 'user-agent': UA, referer: 'https://www.bilibili.com/', cookie: `SESSDATA=${c.sessdata}; bili_jct=${c.bili_jct}; buvid3=${c.buvid3}` },
+  if (c.region === 'intl') {
+    // 国际服（bilibili.tv）账号校验：走系统代理（Node fetch 不读系统代理）
+    const proxy = detectProxyUrl()
+    const intlFetch = proxy ? (createProxyFetch(proxy) ?? fetch) : fetch
+    const cookie = cookiesToHeader(c.cookies ?? {})
+    const user = await (await intlFetch('https://api.bilibili.tv/intl/gateway/web/v2/user', {
+      headers: { 'user-agent': UA, referer: 'https://www.bilibili.tv/', origin: 'https://www.bilibili.tv', accept: 'application/json', ...(cookie ? { cookie } : {}) },
     })).json()
-    credOk = nav.code === 0 && !!nav.data?.isLogin
+    credOk = user.code === 0 && user.data?.is_login === true
     credNote = credOk
-      ? `已登录：${nav.data.uname}（mid ${nav.data.mid}）`
-      : `cookie 无效：code=${nav.code} ${nav.message ?? ''} —— 重新复制一次（选"长期/记住我"）`
+      ? `已登录：${user.data.nickname}（mid ${user.data.mid}）`
+      : `cookie 无效：code=${user.code} ${user.message ?? ''} —— 重新在 www.bilibili.tv 登录后复制一次`
+  } else {
+    const miss = ['sessdata', 'bili_jct'].filter((k) => !c[k] || !String(c[k]).trim())
+    if (miss.length) { credNote = `缺字段：${miss.join(', ')}` }
+    else {
+      const nav = await (await fetch('https://api.bilibili.com/x/web-interface/nav', {
+        headers: { 'user-agent': UA, referer: 'https://www.bilibili.com/', cookie: `SESSDATA=${c.sessdata}; bili_jct=${c.bili_jct}; buvid3=${c.buvid3}` },
+      })).json()
+      credOk = nav.code === 0 && !!nav.data?.isLogin
+      credNote = credOk
+        ? `已登录：${nav.data.uname}（mid ${nav.data.mid}）`
+        : `cookie 无效：code=${nav.code} ${nav.message ?? ''} —— 重新复制一次（选"长期/记住我"）`
+    }
   }
 } catch (e) { credNote = e.code === 'BILI_TRAFFIC_PAUSED' ? e.message : `无法验证凭据：${e.message}` }
 items.push({
