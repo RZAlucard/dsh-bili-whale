@@ -159,7 +159,7 @@ function publicCommentRow(cfg) {
   const writes = []
   const view = renderer(Row, { f: field, cfg, set: (path, value) => writes.push({ path, value }) })
   view.render()
-  const boxes = findAll(view.tree, node => node.type === 'input' && node.props['aria-label'] === '禁止公开评论')
+  const boxes = findAll(view.tree, node => node.type === 'button' && node.props['role'] === 'switch' && node.props['aria-label'] === '禁止公开评论')
   assert.equal(boxes.length, 1)
   return { box: boxes[0], writes }
 }
@@ -194,15 +194,15 @@ assert.ok(!text(settingsView.tree).includes('保存失败'))
 pass('日记推送开关、旧文案与空分组移除；旧 diary.push 及未知字段原样保存')
 
 let row = publicCommentRow({})
-assert.equal(row.box.props.checked, false, '缺省 life.publicComment=true 时必须不勾选')
-row.box.props.onChange({ target: { checked: true } })
+assert.equal(row.box.props['aria-checked'], false, '缺省 life.publicComment=true 时必须不勾选')
+row.box.props.onClick()
 assert.deepEqual(plain(row.writes), [{ path: ['life', 'publicComment'], value: false }])
 row = publicCommentRow({ life: { publicComment: false } })
-assert.equal(row.box.props.checked, true)
-row.box.props.onChange({ target: { checked: false } })
+assert.equal(row.box.props['aria-checked'], true)
+row.box.props.onClick()
 assert.deepEqual(plain(row.writes), [{ path: ['life', 'publicComment'], value: true }])
 row = publicCommentRow({ life: { publicComment: true } })
-assert.equal(row.box.props.checked, false)
+assert.equal(row.box.props['aria-checked'], false)
 const saved = { share: { via: 'comment' } }
 setPath(saved, field.path, false)
 assert.equal(JSON.parse(JSON.stringify({ config: saved })).config.life.publicComment, false)
@@ -212,9 +212,9 @@ const regular = FIELDS.find(f => f.label === '允许自主发公开动态')
 const regularWrites = []
 const regularView = renderer(Row, { f: regular, cfg: {}, set: (path, value) => regularWrites.push({ path, value }) })
 regularView.render()
-const regularBox = findAll(regularView.tree, node => node.type === 'input' && node.props['aria-label'] === regular.label)[0]
-assert.equal(regularBox.props.checked, false)
-regularBox.props.onChange({ target: { checked: true } })
+const regularBox = findAll(regularView.tree, node => node.type === 'button' && node.props['role'] === 'switch' && node.props['aria-label'] === regular.label)[0]
+assert.equal(regularBox.props['aria-checked'], false)
+regularBox.props.onClick()
 assert.deepEqual(plain(regularWrites), [{ path: ['chat', 'dynamic'], value: true }])
 pass('普通开关仍保持正向读写，不受反向开关影响')
 
@@ -233,9 +233,9 @@ assert.ok(!/30\s*秒\s*[–—-]\s*5\s*分钟/.test(source), '仍残留旧后台
 const followupWrites = []
 const followupView = renderer(Row, { f: followup, cfg: {}, set: (path, value) => followupWrites.push({ path, value }) })
 followupView.render()
-const followupBox = findAll(followupView.tree, node => node.type === 'input' && node.props['aria-label'] === followup.label)[0]
-assert.equal(followupBox.props.checked, false)
-followupBox.props.onChange({ target: { checked: true } })
+const followupBox = findAll(followupView.tree, node => node.type === 'button' && node.props['role'] === 'switch' && node.props['aria-label'] === followup.label)[0]
+assert.equal(followupBox.props['aria-checked'], false)
+followupBox.props.onClick()
 assert.deepEqual(plain(followupWrites), [{ path: ['chat', 'followup'], value: true }])
 pass('聊天补话唯一开关、原键与默认行为不变，新版热会话说明无旧措辞')
 
