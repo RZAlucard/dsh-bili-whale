@@ -48,6 +48,7 @@ export const DEFAULTS = {
   // 使用者本人（分享型评论要 @ 的人）：mid 用于白名单/查询，name 用于正文里的 @昵称
   // （acc/info 查询会风控，所以 name 缓存一份；改过就用 thread 的 `@到:` 验一下）
   owner: { mid: '', name: '' },
+  friends: [],                  // 朋友名单 [{ mid, name }]：分享评论可在 @主人 之后继续 @ 他们（昵称用于正文）
   quota: { shareDaily: 3 },
   // 「标尺」（2026-10-18 加）：分享前必须打分，不到 share.minScore 就是"今天没有值得发的"（合法结果）
   share: { aiCommentGuard: false, aiThreshold: 30, enabled: true, via: 'dm', minScore: 13, silentAfterDays: 3 },  // 分享型（@主人）开关与评分阈值
