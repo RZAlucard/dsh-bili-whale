@@ -118,7 +118,12 @@ export function makePlan(cfg, state = {}, now = Date.now(), random = Math.random
   if (!picked) return done('今天可用窗口里已经排不下下一次（间隔不够）')
   const w = picked.cand
   const from = picked.earliest
-  const atMs = from + Math.floor(random() * Math.max(1, w.endsAt - from))
+  // 为这个窗口里后续还没用的机会预留最小间隔，避免第一轮抽到太晚把后面轮次挤掉。
+  const usedInWindow = history.usedCount[w.key] ?? 0
+  const remainingAfter = Math.max(0, w.wakes - usedInWindow - 1)
+  const latestWithReserve = w.endsAt - 30_000 - remainingAfter * minGapMs
+  const latest = latestWithReserve > from ? latestWithReserve : w.endsAt - 30_000
+  const atMs = from + Math.floor(random() * Math.max(1, latest - from))
   const atDate = new Date(atMs), at = atDate.getHours() * 60 + atDate.getMinutes()
   const base=Math.min(1,Math.max(0,Number(cfg.skipChance??0.3)))
   if(base>0 && feeling===undefined){
