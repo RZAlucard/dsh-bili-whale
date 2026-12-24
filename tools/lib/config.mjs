@@ -49,6 +49,7 @@ export const DEFAULTS = {
   // （acc/info 查询会风控，所以 name 缓存一份；改过就用 thread 的 `@到:` 验一下）
   owner: { mid: '', name: '' },
   friends: [],                  // 朋友名单 [{ mid, name }]：分享评论可在 @主人 之后继续 @ 他们（昵称用于正文）
+  herModel: { provider: '', model: '' },   // 她用的模型；空 = 跟随 DSH 默认模型（provider + model 全空才生效）
   quota: { shareDaily: 3 },
   // 「标尺」（2026-10-18 加）：分享前必须打分，不到 share.minScore 就是"今天没有值得发的"（合法结果）
   share: { aiCommentGuard: false, aiThreshold: 30, enabled: true, via: 'dm', minScore: 13, silentAfterDays: 3 },  // 分享型（@主人）开关与评分阈值
