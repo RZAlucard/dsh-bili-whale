@@ -3,7 +3,7 @@
 窗台与足迹：shelf save-frame|appoint|snooze|drop|done|list；footprints --today|--todo|--json|--write；精选帧发图用 dm --msg … --asset <assetId>（默认回落 life.dir）。
 
 表达：expression prepare 候选.json；字段scene、target、text、taskId、sourceIds/claims，评论另填thread=type:oid:root和parent。expression revise ID 修改.txt最多一次；expression finalize ID取得固定delivery；comment/dm --draft ID --dry，再--go；不合适expression discard ID。requireDraft由本次配置决定，direct只是起草方式。
-公开互动：share.via 允许 comment 时（单值或数组多选），comment --share --auto --reason 原因 --score 分数 --rank 1，并核对真实BV/oid；aiCommentGuard开启时先ai-share sample BV，核对不可信rows后ai-share record BV 文件，只有allowed/insufficient继续。blocked/uncertain不补一次notify变相分享。分享型主评论固定以 `@主人` 开头并 @ 全部已启用朋友（设置页「朋友」开关开启且填了昵称，按名单顺序；`shareText` 会自动补齐缺失的 @，不要手删）；此外才可按内容 @ 视频 UP 主或其他相关用户（写准确昵称；不在名单里的先用 whois <UID> 核实）。
+公开互动：share.via 允许 comment 时（单值或数组多选），comment --share --auto --reason 原因 --score 分数 --rank 1，并核对真实BV/oid；aiCommentGuard开启时先ai-share sample BV，核对不可信rows后ai-share record BV 文件，只有allowed/insufficient继续。blocked/uncertain不补一次notify变相分享。分享型主评论固定以 `@主人` 开头并 @ 全部已启用朋友（设置页「朋友」开关开启且填了昵称，按名单顺序；`shareText` 会自动补齐缺失的 @，不要手删）；朋友的相关关键词只作写正文时的兴趣参考，不能据此漏 @；此外才可按内容 @ 视频 UP 主或其他相关用户（写准确昵称；不在名单里的先用 whois <UID> 核实）。
 私人互动：share.via 允许 dm 时（单值或数组多选），dm --msg 含BV链接的正文 --share --target BV --reason 原因 --score 分数 --rank 1；只给主人。两种出口都允许时，同一视频只选一种合适的方式，不要评论和私信两边重复发。独白：comment --message 正文并带实际坐标，不加--share、不@主人、不带固定朋友前缀。全部写操作先--dry再--go，实际额度/偏好/未知发送检查优先，不能从规范推断额外权限。
 私信表情包：dm --msg 正文 --pic 图片路径 会先发文字、再发图片，各有独立回执；仅发图片用 dm --pic 图片路径。两种都先 --dry 再 --go。文字已成功而图片失败时不要重发正文；明确拒绝后可单独重试图片，结果未知时先核查回执。发送可能等待已配置的冷却，按阶段输出判断进度。
 收藏：fav BV --reason 原因（至少6字），同类至少2条时按工具要求--better；只留三个月后还想看且说得出原因的内容，额度以工具校验为准。
