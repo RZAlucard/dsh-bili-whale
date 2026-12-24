@@ -39,6 +39,26 @@ try {
   assert.equal(migrateLifeData({ home, fromMid: oldMid, toMid: oldMid, ownerMid: owner }).sameAccount, true)
   assert.equal(migrateLifeData({ home, fromMid: '333', toMid: newMid, ownerMid: owner }).missingOld, true)
 
+  // 主人和鱼鱼账号互换：新鱼 = 旧主人，新主人 = 旧鱼，life 目录和 checkpoint 的 owner 也要一起改
+  const swapHome = fs.mkdtempSync(path.join(os.tmpdir(), 'bili-whale-swap-'))
+  try {
+    const swapOldDir = path.join(swapHome, 'life', lifeDirKey('111', '999'))
+    const swapNewDir = path.join(swapHome, 'life', lifeDirKey('999', '111'))
+    fs.mkdirSync(swapOldDir, { recursive: true })
+    const swapState = { version: 1, revision: 3, memories: [{ id: 'same-fish' }] }
+    fs.writeFileSync(path.join(swapOldDir, 'state.json'), JSON.stringify(swapState))
+    fs.writeFileSync(path.join(swapOldDir, 'checkpoint.json'), JSON.stringify({ schema: 1, account: '111', owner: '999', digest: 'd', state: swapState }))
+    const swapped = migrateLifeData({ home: swapHome, fromMid: '111', toMid: '999', ownerMid: '999', toOwnerMid: '111' })
+    assert.equal(swapped.migrated, true)
+    assert.equal(swapped.newDir, swapNewDir)
+    const swappedCp = JSON.parse(fs.readFileSync(path.join(swapNewDir, 'checkpoint.json'), 'utf8'))
+    assert.equal(swappedCp.account, '999')
+    assert.equal(swappedCp.owner, '111')
+    assert.equal(swappedCp.digest, 'd')
+    assert.deepEqual(JSON.parse(fs.readFileSync(path.join(swapNewDir, 'state.json'), 'utf8')), swapState)
+    assert.equal(JSON.parse(fs.readFileSync(path.join(swapOldDir, 'checkpoint.json'), 'utf8')).owner, '999', '互换时旧目录也不能被改动')
+  } finally { fs.rmSync(swapHome, { recursive: true, force: true }) }
+
   const badHome = fs.mkdtempSync(path.join(os.tmpdir(), 'bili-whale-migrate-bad-'))
   try {
     const badOld = path.join(badHome, 'life', lifeDirKey(oldMid, owner))
