@@ -373,7 +373,7 @@ node tools/bili.mjs check-comment <rpid>               # 回读复核
 | `~/.dsh/shots/` | 抽帧、封面、字幕缓存 |
 | `~/.bili-ai/stickers/` | 可选的表情包覆盖目录（`index.json` + `small/`）；不存在时自动使用插件自带的 `stickers/`，见 [stickers/README.md](stickers/README.md) |
 
-`DSH_HOME` 可用来自定义根目录；工具链与插件读同一个根。多实例可用 `BILI_WHALE_PERSONA` 分别指定人设文件路径；设置页读写、唤醒注入与上下文边界指纹都使用这一路径，不设置时沿用表中的默认文件。
+`DSH_HOME` 可用来自定义根目录；工具链与插件读同一个根。多实例可用 `BILI_WHALE_PERSONA` 分别指定人设文件路径；设置页只显示该路径的状态并提供「查看文件 / 打开文件所在位置」（不提供在线编辑，直接改文件即可），唤醒注入与上下文边界指纹也都使用这一路径，不设置时沿用表中的默认文件。
 
 ---
 
