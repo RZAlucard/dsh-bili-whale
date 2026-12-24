@@ -4,7 +4,7 @@ import path from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { apiGet } from '../lib/bili-api.mjs'
 import { requireFfmpeg } from '../lib/ffmpeg.mjs'
-import { credentialsPath, dshPath } from '../lib/paths.mjs'
+import { credentialsPath, whaleCachePath } from '../lib/paths.mjs'
 // 下载 dash 音频也走交通守卫：否则这条请求不受预算/暂停保护（tests/traffic.test.mjs 会拦这个）
 import { guardedFetch as fetch } from '../lib/traffic.mjs'
 import {
@@ -91,7 +91,7 @@ if (view.code !== 0) { console.error(`view 失败 code=${view.code} ${view.messa
 const { cid, title, duration } = view.data
 
 // ---- 找音源：先复用 bili-watch 下过的原片，没有再下 dash 音频 ----------------
-const shotsDir = dshPath('shots', 'video')
+const shotsDir = whaleCachePath('shots', 'video')
 let source = null
 {
   const hit = resolveCache(shotsDir, bvid, cid)
@@ -108,7 +108,7 @@ if (!source) {
     console.error(`拿不到音频流（code=${play.code}）——有些视频要登录或只有视频流；可以先跑 bili-watch 下原片再试`)
     process.exit(4)
   }
-  const dir = dshPath('shots', 'audio')
+  const dir = whaleCachePath('shots', 'audio')
   fs.mkdirSync(dir, { recursive: true })
   const file = path.join(dir, `${bvid}-${cid}.m4a`)
   const r = await fetch(url, { headers: { 'user-agent': UA, referer: `https://www.bilibili.com/video/${bvid}/` } })

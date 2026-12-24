@@ -2,7 +2,7 @@
 import { atomicWriteJson } from '../lib/life-persistence.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
-import { dshPath } from '../lib/paths.mjs'
+import { dshPath, whaleStatePath } from '../lib/paths.mjs'
 import { readNightConfig } from '../lib/night-config.mjs'
 import { makePlan, completePlan, dayOf } from '../lib/night-plan.mjs'
 import { requestNightTrigger, readNightTrigger } from '../../lib/night-trigger.js'
@@ -10,7 +10,7 @@ import { readSchedulerHealth } from '../../lib/scheduler-health.js'
 import { deliveryStatus } from '../../lib/delivery-state.js'
 import { config } from '../lib/config.mjs'
 import { lifeStore } from '../lib/life-runtime.mjs'
-const STATE = dshPath('whale-night.json')
+const STATE = whaleStatePath('whale-night.json')
 const load = () => { try { return JSON.parse(fs.readFileSync(STATE, 'utf8')) } catch { return {} } }
 const save = atomicWriteJson
 const [cmd, ...args] = process.argv.slice(2)
@@ -28,7 +28,7 @@ if (cmd === 'trigger') {
   save(STATE, p)
   console.log(JSON.stringify(p, null, 2))
 } else if (cmd === 'mark') {
-  save(dshPath('whale-wake'), { date: dayOf(), at: new Date().toISOString(), by: 'task' })
+  save(whaleStatePath('whale-wake'), { date: dayOf(), at: new Date().toISOString(), by: 'task' })
   console.log('已留唤醒标记')
 } else if (cmd === 'status') {
   console.log(JSON.stringify({ config: readNightConfig(), state: load(), scheduler:readSchedulerHealth(dshPath()),trigger:readNightTrigger(dshPath()),delivery:deliveryStatus(dshPath()) }, null, 2))

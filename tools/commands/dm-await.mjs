@@ -10,7 +10,7 @@ import {acquireProcessLock} from '../lib/process-lock.mjs'
 const argv=process.argv.slice(2),peek=argv.includes('--peek'),json=argv.includes('--json')
 const owner=String(config().owner?.mid??'').trim(),name=String(config().owner?.name??'主人')
 const home=HOME
-const file=path.join(home,'.bili-ai/dm-await-state.json')
+const file=path.join(home,'.bili-ai','dsh-bili-whale','cache','dm-await-state.json')
 function save(state) {
   atomicWriteJson(file, state)
 }

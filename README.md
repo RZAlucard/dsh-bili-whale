@@ -346,9 +346,9 @@ node tools/bili.mjs memory stats [--dir 目录] [--json]
 ```
 
 - `audio` 用 ffmpeg 分析 EBU R128 响度曲线、静音段与突然变响点；`motion` 用 `signalstats YDIF` 分析运动强度、静止段与淡入淡出。两者只读视频内容，无新增 npm 依赖。
-- 两者优先复用 `~/.bili-ai/dsh-bili-whale/shots/video/<bvid>-<cid>.mp4`；含 cid 的旧时间戳文件只作只读兜底。0 字节文件、不含 cid 的旧文件和其他分 P 的文件不会复用。
+- 两者优先复用 `~/.bili-ai/dsh-bili-whale/cache/shots/video/<bvid>-<cid>.mp4`；含 cid 的旧时间戳文件只作只读兜底。0 字节文件、不含 cid 的旧文件和其他分 P 的文件不会复用。
 - `memory search` 默认要求多个词在同一行都出现，`--any` 改为任一词命中。`--limit` 为 1–200（默认 20），`--context` 为 0–20（默认 1）。
-- 检索范围只有 `whale-diary.md`、`whale-diary-private.md`、`whale-memory-index.md`，不搜对话记录，也不替代现有 life reader / life search。`--dir` 可指定目录，也可用 `WHALE_MEMORY_DIR`；默认读取 `~/.bili-ai/dsh-bili-whale/whale-life/`。
+- 检索范围只有 `whale-diary.md`、`whale-diary-private.md`、`whale-memory-index.md`，不搜对话记录，也不替代现有 life reader / life search。`--dir` 可指定目录，也可用 `WHALE_MEMORY_DIR`；默认读取 `~/.bili-ai/dsh-bili-whale/life/`。
 
 写操作一律两段式：
 
@@ -364,15 +364,14 @@ node tools/bili.mjs check-comment <rpid>               # 回读复核
 
 | 路径 | 内容 |
 | --- | --- |
-| `~/.bili-ai/dsh-bili-whale/bili-whale.config.json` | 配置（可用 `BILI_WHALE_CONFIG` 覆盖） |
+| `~/.bili-ai/dsh-bili-whale/settings.json` | 唯一设置文件（可用 `BILI_WHALE_CONFIG` 覆盖） |
 | `~/.bili-ai/credentials.json` | 登录凭据（**不要外传**） |
 | `~/.bili-ai/persona.md` | 她专属的人设（可用 `BILI_WHALE_PERSONA` 覆盖） |
-| `~/.bili-ai/dsh-bili-whale/whale-life/<账号+主人指纹>/` | 记忆库、事件流、两本日记 |
-| `~/.bili-ai/dsh-bili-whale/whale-listen.json` | 监听游标 |
-| `~/.bili-ai/dsh-bili-whale/whale-scheduler.json` | 调度器健康（`lastTickAt` 是它真在跑的判据） |
-| `~/.bili-ai/dsh-bili-whale/whale-work/` | 她专用会话的工作目录 |
-| `~/.bili-ai/dsh-bili-whale/whale-*.json` | 调度/会话/投递状态（`whale-night`、`whale-session-*`、`whale-delivery` 等） |
-| `~/.bili-ai/dsh-bili-whale/shots/` | 抽帧、封面、字幕缓存 |
+| `~/.bili-ai/dsh-bili-whale/life/<账号+主人指纹>/` | 记忆库、事件流、两本日记 |
+| `~/.bili-ai/dsh-bili-whale/state/` | 运行状态：`whale-listen.json`（监听游标）、`whale-scheduler.json`（调度器健康）、`whale-night.json`、`whale-delivery.json`、`whale-session-*.json` 等 |
+| `~/.bili-ai/dsh-bili-whale/work/` | 她专用会话的工作目录 |
+| `~/.bili-ai/dsh-bili-whale/cache/` | 可重建缓存：`api-cache.json`、`traffic-state.json`、`dm-await-state.json`、`shots/` 等 |
+| `~/.bili-ai/dsh-bili-whale/logs/` | 日志：`api-requests.log`、`comment-tick-err.log`、`dm-tick-err.log`、`whale-notify.log`、`whale-log.jsonl` 等 |
 | `~/.bili-ai/stickers/` | 可选的表情包覆盖目录（`index.json` + `small/`）；不存在时自动使用插件自带的 `stickers/`，见 [stickers/README.md](stickers/README.md) |
 
 插件的全部运行数据统一放在 `~/.bili-ai/dsh-bili-whale/`（可用 `BILI_WHALE_HOME` 覆盖）；凭据、人设、表情等个人数据在 `~/.bili-ai/`。`DSH_HOME` 只用于 DSH 自己的运行时、会话记录与工作区，不再存放插件数据。多实例可用 `BILI_WHALE_HOME` / `BILI_WHALE_PERSONA` 分别指定数据根与人设文件路径；设置页只显示人设路径的状态并提供「查看文件 / 打开文件所在位置」（不提供在线编辑，直接改文件即可），唤醒注入与上下文边界指纹也都使用这一路径，不设置时沿用表中的默认文件。
@@ -399,7 +398,7 @@ node tools/bili.mjs check-comment <rpid>               # 回读复核
 ## 常见问题
 
 **Q：装完设置页没反应？**
-A：`node tools/bili.mjs selftest` 看配置/登录态；再确认 DSH 里插件已启用、`~/.bili-ai/dsh-bili-whale/whale-scheduler.json` 的 `lastTickAt` 在增长。
+A：`node tools/bili.mjs selftest` 看配置/登录态；再确认 DSH 里插件已启用、`~/.bili-ai/dsh-bili-whale/state/whale-scheduler.json` 的 `lastTickAt` 在增长。
 
 **Q：她一直不说话？**
 A：正常。没素材、没到阈值、判断不值得分享都会导致不说话。查 `life affect-status`（心情/分享欲/话题数）与 `quota status`（额度）。
@@ -430,7 +429,7 @@ node tools/bili.mjs selftest
 
 ### 正式配置基线（只读对比）
 
-`docs/production-profile.json` 给出正式推荐值。`diff-config.mjs` 只比较基线中列出的键，默认读取 `~/.bili-ai/dsh-bili-whale/bili-whale.config.json`，可用 `BILI_WHALE_CONFIG` 指定其他配置；不写配置、不读取凭据，也不输出非基线键。
+`docs/production-profile.json` 给出正式推荐值。`diff-config.mjs` 只比较基线中列出的键，默认读取 `~/.bili-ai/dsh-bili-whale/settings.json`，可用 `BILI_WHALE_CONFIG` 指定其他配置；不写配置、不读取凭据，也不输出非基线键。
 
 ```powershell
 node scripts/diff-config.mjs

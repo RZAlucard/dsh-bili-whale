@@ -4,7 +4,7 @@
 //
 // 用法：
 //   node scripts/diff-config.mjs [--json]
-//   环境变量 BILI_WHALE_CONFIG 可指定配置文件（默认 ~/.bili-ai/dsh-bili-whale/bili-whale.config.json）
+//   环境变量 BILI_WHALE_CONFIG 可指定配置文件（默认 ~/.bili-ai/dsh-bili-whale/settings.json）
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const baselinePath = path.join(here, '..', 'docs', 'production-profile.json')
-const cfgPath = process.env.BILI_WHALE_CONFIG || path.join(os.homedir(), '.bili-ai', 'dsh-bili-whale', 'bili-whale.config.json')
+const cfgPath = process.env.BILI_WHALE_CONFIG || path.join(os.homedir(), '.bili-ai', 'dsh-bili-whale', 'settings.json')
 const asJson = process.argv.includes('--json')
 
 function load(file, label) {

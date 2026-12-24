@@ -2,7 +2,7 @@ import {hooks} from './hooks.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import {pathToFileURL} from 'node:url'
-import {dshPath} from '../lib/paths.mjs'
+import {whalePath} from '../lib/paths.mjs'
 import {config} from '../lib/config.mjs'
 import {atomicWriteJson} from '../lib/life-persistence.mjs'
 import {pipelineConfig} from './pipeline-config.mjs'
@@ -37,7 +37,7 @@ export async function runRound(argv=process.argv.slice(2)){
  }
  result.elapsedMs=Date.now()-start
  // A round journal contains acquisition results, never fabricated diary thoughts or send receipts.
- if(!result.dry){const file=dshPath('whale-work','rounds',Date.now()+'-'+process.pid+'.json');atomicWriteJson(file,result);result.file=file}
+ if(!result.dry){const file=whalePath('work','rounds',Date.now()+'-'+process.pid+'.json');atomicWriteJson(file,result);result.file=file}
  return result
 }
 // 没有任何 out/*.mjs 订阅时也要说清这一轮发生了什么，否则看起来像没跑。

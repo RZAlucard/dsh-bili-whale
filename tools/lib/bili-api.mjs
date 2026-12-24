@@ -1,4 +1,4 @@
-import { HOME } from './paths.mjs'
+import { whaleCachePath, whaleLogPath } from './paths.mjs'
 import {diagnose} from './diagnostics.mjs'
 import { guardedFetch as fetch } from './traffic.mjs'
 import crypto from 'node:crypto'
@@ -27,16 +27,16 @@ export function signWbi(params, images, now = Date.now()) {
 // 背景数字：一轮「刷 5 条 + 深读 2~3」原本要打 25~30 次，而且同一条视频的
 //   view 会被 recon/debrief/video/comments/subtitles/quota 各查一遍 ✗
 // ─────────────────────────────────────────────────────────────────────────────
-const CACHE_FILE = path.join(HOME, '.bili-ai', 'api-cache.json')
-const BAN_FILE = path.join(HOME, '.bili-ai', 'api-ban.json')
+const CACHE_FILE = whaleCachePath('api-cache.json')
+const BAN_FILE = whaleCachePath('api-ban.json')
 const CACHE_TTL_MS = 24 * 3600 * 1000
 // 2026-10-22：请求日志 —— 回答「这一趟到底打了几次网络、命中几次缓存」
 //   主人问「她那次只查了一次缓存吗」✗ 当时只有「缓存写了几条」这个间接指标 ✗
 //   日志按行追加：时间 命中/未命中 路径（不含 cookie、不含响应正文）
-const REQ_LOG = path.join(HOME, '.bili-ai', 'api-requests.log')
+const REQ_LOG = whaleLogPath('api-requests.log')
 const logReq = (hit, p) => {
   if (noCacheEnv()) return
-  try { fs.appendFileSync(REQ_LOG, `${new Date().toISOString()} ${hit ? 'HIT ' : 'NET '} ${p}\n`) } catch(e) { diagnose('api-optional-write',e) }
+  try { fs.mkdirSync(path.dirname(REQ_LOG),{recursive:true}); fs.appendFileSync(REQ_LOG, `${new Date().toISOString()} ${hit ? 'HIT ' : 'NET '} ${p}\n`) } catch(e) { diagnose('api-optional-write',e) }
 }
 
 // 只缓存「静态一点的元信息」✗ 动态内容（评论/收件箱/动态流/点赞）绝不能缓存 ✓

@@ -4,7 +4,7 @@ import path from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { apiGet } from '../lib/bili-api.mjs'
 import { requireFfmpeg } from '../lib/ffmpeg.mjs'
-import { credentialsPath, dshPath } from '../lib/paths.mjs'
+import { credentialsPath, whaleCachePath } from '../lib/paths.mjs'
 // 下载 dash 画面也走交通守卫（tests/traffic.test.mjs 会拦裸 fetch）
 import { guardedFetch as fetch } from '../lib/traffic.mjs'
 import {
@@ -96,7 +96,7 @@ const { cid, title, duration } = view.data
 
 // ---- 找画面源：优先复用 bili-watch 下过的原片，没有才下低清 dash 视频 ------
 // 运动强度只看帧间差，不需要高清；274p/366p 足够，下载量是原片的几十分之一。
-const shotsDir = dshPath('shots', 'video')
+const shotsDir = whaleCachePath('shots', 'video')
 let source = null
 {
   const hit = resolveCache(shotsDir, bvid, cid)
@@ -114,7 +114,7 @@ if (!source) {
     console.error(`拿不到画面流（code=${play.code}）——这条可能只有付费/大会员清晰度；可以先跑 bili-watch 下原片再试`)
     process.exit(4)
   }
-  const dir = dshPath('shots', 'motion')
+  const dir = whaleCachePath('shots', 'motion')
   fs.mkdirSync(dir, { recursive: true })
   const file = path.join(dir, `${bvid}-${cid}.mp4`)
   const r = await fetch(url, { headers: { 'user-agent': UA, referer: `https://www.bilibili.com/video/${bvid}/` } })

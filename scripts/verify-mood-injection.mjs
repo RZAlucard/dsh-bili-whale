@@ -34,7 +34,9 @@ try{
   }
   assert.match(await send('private-reply'),/小别扭.*5 天/)
   assert.doesNotMatch(await send('public-comment'),/5 天|小别扭/)
-  fs.writeFileSync(path.join(ledger,'dm-await-state.json'),JSON.stringify({owner:'202',lastIncoming:Math.floor(now/1000)}))
+  const cacheDir=path.join(ledger,'dsh-bili-whale','cache')
+  fs.mkdirSync(cacheDir,{recursive:true})
+  fs.writeFileSync(path.join(cacheDir,'dm-await-state.json'),JSON.stringify({owner:'202',lastIncoming:Math.floor(now/1000)}))
   await life.tx(s=>{s.affect.mood.value=8;s.affect.recentChanges.push({at:now,code:'mood:discovery'})})
   assert.match(await send('private-reply'),/上头想分享/)
   assert.equal(new Set(inputs.map(x=>x.sessionId)).size,1)

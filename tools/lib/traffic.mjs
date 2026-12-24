@@ -6,7 +6,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
 import { setTimeout as delay } from 'node:timers/promises'
-import { configPath } from './paths.mjs'
+import { configPath, whaleCachePath } from './paths.mjs'
 
 export const RISK_DEFAULTS = { minGapMs: 1500, readHourly: 600, readDaily: 3000, writeHourly: 12, writeDaily: 30, writeGapSec: 120, dmGapSec: 60 }
 const digest = value => crypto.createHash('sha256').update(value).digest('hex')
@@ -248,7 +248,7 @@ export function createTrafficGuard({ directory, transport = (...a) => globalThis
   }
 }
 let singleton
-export function trafficGuard() { return singleton ??= createTrafficGuard({ directory: path.join(resolveHome(), '.bili-ai') }) }
+export function trafficGuard() { return singleton ??= createTrafficGuard({ directory: whaleCachePath() }) }
 export function guardedFetch(...args) {
   args[1]=activityFetch(args[0],args[1])
   // Legacy fixture suites replace fetch and opt out explicitly. Production

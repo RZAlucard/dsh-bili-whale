@@ -57,7 +57,7 @@ try {
   const now = Date.now()
   const plan = {action:'wake',windowKey:'test-window',atMs:now-1000,fired:false}
   const id = planRequestId(plan)
-  const planFile = file('whale-night.json')
+  const planFile = path.join(home,'state','whale-night.json')
   atomicWriteJson(planFile, plan)
   assert.ok(lateWakePlan(plan, now))
   assert.equal(acceptedWakePlan(home, plan), null)
@@ -72,7 +72,7 @@ try {
   assert.equal(lateWakePlan(settled, now),null)
   console.log('PASS accepted wake recovered from ledger after failed plan settlement')
 
-  const session = file('whale-session.json')
+  const session = path.join(home,'state','whale-session.json')
   atomicWriteText(session,'{bad')
   let current
   createSessionDelivery({dshHome:home,sessionId:'clean',now:()=>now,onSession:id=>{current=id}})

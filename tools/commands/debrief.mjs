@@ -34,7 +34,7 @@ import zlib from 'node:zlib'
 import { execFileSync } from '../lib/capture.mjs'
 import { fileURLToPath } from 'node:url'
 import { config } from '../lib/config.mjs'
-import { dshPath } from '../lib/paths.mjs'
+import { whaleCachePath } from '../lib/paths.mjs'
 import { NODE_EXE } from '../lib/nodebin.mjs'   // 2026-10-21：别用 process.execPath（Electron 里它是主程序 ✗）
 import { parseFrameLines, frameMode, FRAME_POLICY } from '../lib/video-frames.mjs'
 import { buildDebriefReport, parseFrameOutput } from '../local/report/debrief-data.mjs'
@@ -127,7 +127,7 @@ const wbi = (params) => {
     .map((k) => `${encodeURIComponent(k)}=${encodeURIComponent(String(k === 'wts' ? wts : params[k]).replace(/[!'()*]/g, ''))}`).join('&')
   return `${q}&w_rid=${crypto.createHash('md5').update(q + mixin).digest('hex')}`
 }
-const shots = dshPath('shots')
+const shots = whaleCachePath('shots')
 fs.mkdirSync(path.join(shots, 'covers'), { recursive: true })
 fs.mkdirSync(path.join(shots, 'subs'), { recursive: true })
 

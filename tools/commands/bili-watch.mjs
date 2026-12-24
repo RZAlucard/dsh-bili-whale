@@ -21,7 +21,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { execFileSync } from '../lib/capture.mjs'
 import { requireFfmpeg } from '../lib/ffmpeg.mjs'
-import { dshPath } from '../lib/paths.mjs'
+import { whaleCachePath } from '../lib/paths.mjs'
 
 
 let FFMPEG
@@ -30,7 +30,7 @@ const rawArgs = process.argv.slice(2)
 const KEEP_FRAMES = rawArgs.includes('--keep-frames')
 const watchArgs = rawArgs.filter((arg) => arg !== '--keep-frames')
 let parsed
-try { parsed = watchOptions(watchArgs, dshPath('shots','video')) } catch(e) { console.error(e.message); process.exit(2) }
+try { parsed = watchOptions(watchArgs, whaleCachePath('shots','video')) } catch(e) { console.error(e.message); process.exit(2) }
 const {bvid,grid,outDir,tile:TILE} = parsed
 if (!bvid) { console.error('用法: node bili-watch.mjs <BV号> [列x行=3x3] [outDir] [--from 8:10] [--to 10:00] [--full-download] [--refresh] [--uniform] [--tile 720]'); process.exit(2) }
 const [cols, rows] = grid.split('x').map(Number)

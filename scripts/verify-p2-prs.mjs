@@ -208,7 +208,7 @@ if (joined.includes('signalstats')) {
   for (const command of ['audio', 'motion']) {
     for (const scenario of scenarios) {
       const dshHome = path.join(temporary, 'cases', `${command}-${scenario.name}`)
-      const shots = path.join(dshHome, 'shots', 'video')
+      const shots = path.join(dshHome, 'home', '.bili-ai', 'dsh-bili-whale', 'cache', 'shots', 'video')
       fs.mkdirSync(shots, { recursive: true })
       for (const [name, content] of Object.entries(scenario.files)) write(path.join(shots, name), content)
       const before = snapshot(shots)

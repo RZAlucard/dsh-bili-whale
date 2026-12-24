@@ -1,6 +1,6 @@
 import fs from 'node:fs'
 import path from 'node:path'
-import { dshPath } from '../lib/paths.mjs'
+import { whalePath } from '../lib/paths.mjs'
 
 // memory：在写过的东西里找一句话
 //   只搜 markdown（两本日记 + 记忆索引），纯 fs 逐行匹配：
@@ -66,7 +66,7 @@ function rootDir() {
   if (typeof given === 'string' && given) return path.resolve(given)
   const env = process.env.WHALE_MEMORY_DIR
   if (env) return path.resolve(env)
-  return dshPath('whale-life')
+  return whalePath('life')
 }
 
 /** 在根目录下找三类文件（深度 2，够覆盖 whale-life/<指纹>/ 这一层）。 */

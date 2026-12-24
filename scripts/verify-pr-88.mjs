@@ -21,7 +21,7 @@ if (missing.length) throw Error('缺少验收文件：' + missing.join('、'))
 const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'whale-pr88-'))
 const fixtureRoot = path.join(temporary, 'repo')
 const write = (file, text) => { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, text) }
-const logFor = home => path.join(home, '.bili-ai', 'dsh-bili-whale', 'whale-log.jsonl')
+const logFor = home => path.join(home, '.bili-ai', 'dsh-bili-whale', 'logs', 'whale-log.jsonl')
 const run = (home, code, mode) => {
   // 模拟宿主已经初始化好的 DSH_HOME；脚本不负责创建宿主根目录。
   fs.mkdirSync(path.join(home, 'dsh'), { recursive: true })

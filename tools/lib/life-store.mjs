@@ -32,7 +32,7 @@ const str=(v,n=4000)=>String(v??'').slice(0,n)
 const date=at=>new Date(at).toLocaleDateString('sv-SE')
 export function createLifeStore({dshHome=WHALE_HOME,account='',owner='',ownerName='',config=LIFE_DEFAULTS,fullConfig=null,now=Date.now}={}) {
   const cfg=lifeConfig(config)
-  const dir=path.join(dshHome,'whale-life',fingerprint(account+'|'+owner).slice(0,24)),file=path.join(dir,'state.json')
+  const dir=path.join(dshHome,'life',fingerprint(account+'|'+owner).slice(0,24)),file=path.join(dir,'state.json')
   const checkpointFile=path.join(dir,'checkpoint.json')
   const validate=s=>{if(s.version!==1||!Number.isInteger(s.revision)||!['events','memories','proposals','drafts','agenda','leases','archives'].every(k=>Array.isArray(s[k]))||!s.threads||!s.pending||!s.settings)throw Error('schema');validateDynamicState(s);validateRelations(s);validateAffect(s.affect);validateDiary(s.settings.diary);return s}
   const {checkpoint,read}=createLifePersistence({account,owner,file,checkpointFile,validate,digest})

@@ -20,7 +20,7 @@ export function mergeNightConfig({ user = {}, legacy = {}, defaults = NIGHT_DEFA
   return { merged, migrated }
 }
 
-const configFile = (home) => process.env.BILI_WHALE_CONFIG || path.join(home, 'bili-whale.config.json')
+const configFile = (home) => process.env.BILI_WHALE_CONFIG || path.join(home, 'settings.json')
 
 // 迁移一次：先备份原文件，再原子替换；成功后写 migratedFromLegacy，
 // 从此不再从 whale-night.config.json 叠加，避免旧值又把新设置盖回去。

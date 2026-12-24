@@ -16,7 +16,7 @@ import { apiGet } from '../lib/bili-api.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
-import { dshPath } from '../lib/paths.mjs'
+import { whaleCachePath } from '../lib/paths.mjs'
 
 
 const argv = process.argv.slice(2)
@@ -95,7 +95,7 @@ for (const page of pages) {
   if (!body.length) { console.error('字幕 JSON 里 body 是空的'); process.exit(5) }
   console.log(`字幕行数: ${body.length}   覆盖 ${fmt(body[0].from)} → ${fmt(body.at(-1).to ?? body.at(-1).from)}`)
 
-  const outDir = typeof opt.out === 'string' ? opt.out : dshPath('shots', 'subs')
+  const outDir = typeof opt.out === 'string' ? opt.out : whaleCachePath('shots', 'subs')
   fs.mkdirSync(outDir, { recursive: true })
   const base = path.join(outDir, `${bvid}${view.data.pages?.length > 1 ? "-P" + page.page : ""}-${pick.lan}`)
   fs.writeFileSync(base + '.json', rawText)
