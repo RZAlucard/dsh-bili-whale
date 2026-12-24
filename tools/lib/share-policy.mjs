@@ -22,14 +22,17 @@ export function friendKeywords(friend) {
   return [...new Set(raw.map((k) => String(k ?? '').trim()).filter(Boolean))]
 }
 
-/** 按视频内容（标题/简介/分区/分P标题）匹配：只有关键词命中的已启用朋友才被 @。 */
+/** 按视频内容（标题/简介/分区/分P标题）匹配：只有关键词命中的已启用朋友才被 @。
+ *  关键词 "*" 是通配：任何视频都匹配（即使视频信息读取失败也 @），可和其他关键词同时存在。 */
 export function shareMatchedFriendNames(cfg, haystack) {
   const text = String(haystack ?? '').toLowerCase()
-  if (!text.trim()) return []
   const list = Array.isArray(cfg?.friends) ? cfg.friends : []
   return [...new Set(list
     .filter((f) => f && f.enabled !== false && String(f.name ?? '').trim())
-    .filter((f) => friendKeywords(f).some((kw) => text.includes(kw.toLowerCase())))
+    .filter((f) => {
+      const kws = friendKeywords(f)
+      return kws.includes('*') || (text.trim() && kws.some((kw) => text.includes(kw.toLowerCase())))
+    })
     .map((f) => String(f.name).trim()))]
 }
 
