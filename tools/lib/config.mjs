@@ -52,7 +52,7 @@ export const DEFAULTS = {
   herModel: { provider: '', model: '' },   // 她用的模型；空 = 跟随 DSH 默认模型（provider + model 全空才生效）
   quota: { shareDaily: 3 },
   // 「标尺」（2026-10-18 加）：分享前必须打分，不到 share.minScore 就是"今天没有值得发的"（合法结果）
-  share: { aiCommentGuard: false, aiThreshold: 30, enabled: true, via: 'dm', minScore: 13, silentAfterDays: 3 },  // 分享型（@主人）开关与评分阈值
+  share: { aiCommentGuard: false, aiThreshold: 30, enabled: true, via: ['dm'], minScore: 13, silentAfterDays: 3 },  // 分享型（@主人）开关与评分阈值；via 可多选：dm = B站私信，comment = 公开评论 @
   // 倾听（2026-10-18 补默认值，与设置页对齐）：评论区与私信
   // 2026-10-24 改默认：\u8bc4\u8bba\u76d1\u542c\u9ed8\u8ba4\u5173\u3001\u79c1\u4fe1\u76d1\u542c\u9ed8\u8ba4\u5f00 \u4f46\u95f4\u9694 60 \u79d2
   //   原因：新装的号多半是刚创的小号 \u2014\u2014 \u957f\u65f6\u95f4\u76d1\u542c\u662f\u98ce\u63a7\u7684\u5934\u53f7\u98ce\u9669 \u2717

@@ -153,7 +153,7 @@ let asset, first
   check("dm 不再硬编码 dm-batch 详细用法", !sch.includes("dm-batch --file <文件> --task <本次taskId>"))
   check("dm 不再硬编码含糊条件澄清", !sch.includes("含糊条件先澄清，单次要求不固化"))
   check("wake 不再硬编码 comment-digest/life reflect", !sch.includes("结尾 comment-digest --hours 24；特殊感想可life reflect"))
-  check("browse 在 via=comment 时跳过 private-recommendation", sd.includes("String(cfg.share?.via??'dm')==='comment'?[]:['private-recommendation']"))
+  check("browse 仅在未启用 dm 时跳过 private-recommendation", sd.includes("shareChannels(cfg.share).includes('dm')?['private-recommendation']:[]"))
   check("common 场景规则优先半句", fs.readFileSync(new URL("../behavior/common.md", import.meta.url), "utf8").includes("具体场景（如公屏）另有风格规则时以场景规则为准"))
 }
 

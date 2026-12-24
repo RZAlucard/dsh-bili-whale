@@ -7,6 +7,7 @@ import crypto from 'node:crypto'
 import {chatOpportunity,followupTurn,followupAttemptsToday,opportunityChatConfig} from './chat-opportunity.mjs'
 import {initialAffect,advance,dayKey,HOUR,DAY,hash,fail,note,activeTopic,selectable,freshTopic,parseEffects,applyEffects,settleTopics,affectContext,publicTopic,publicTopics,topicKind,repairAffectTopics} from './affect-engine.mjs'
 import {inWindow} from './night-plan.mjs'
+import {shareChannels} from './share-policy.mjs'
 // Match quota.silence(): valid owner feedback, otherwise the first recorded share.
 export function shareSilence(full={},at=Date.now(),home=HOME){
   const ledger=name=>{
@@ -281,7 +282,7 @@ export function attachAffect(api,cfg,fullConfig){
       live.forEach(({t,r},i)=>{if(checks[i]){settleTopics(a,r.refs,r.operationId,now(),{initiative:!!r.initiative,initiativeAt:r.at});delete t.reconcile}else{t.status='open';t.deferUntil=now()+3*HOUR;delete t.reconcile}note(a,now(),checks[i]?'coverage-confirmed':'coverage-not-expressed',{operationId:job.operationId,topicId:t.id})})
       return {covered:checks.every(Boolean),checks:topics.map((t,i)=>({topicId:t.id,covered:checks[i]}))}
     })},
-    affectPreview(full,env={}){const s=projected(),a=s.affect;if(full.share?.via==='comment'){const reason=!enabled(s,cfg)||full.share?.enabled===false||a.initiativeBlocked?'disabled':!publicTopics(a,now()).length?'no-public-topic':!inWindow(full.night??{},now())?'outside-window':env.busy?'busy':env.networkPaused?'network':null;const at=now(),opportunity=chatOpportunity(s,full,at)
+    affectPreview(full,env={}){const s=projected(),a=s.affect;if(shareChannels(full.share).includes('comment')){const reason=!enabled(s,cfg)||full.share?.enabled===false||a.initiativeBlocked?'disabled':!publicTopics(a,now()).length?'no-public-topic':!inWindow(full.night??{},now())?'outside-window':env.busy?'busy':env.networkPaused?'network':null;const at=now(),opportunity=chatOpportunity(s,full,at)
       const chatReason=planCheck(s,cfg,full,at,null,{opportunity})??(env.busy?'busy':env.networkPaused?'network':null)
       return {eligible:!reason,reason,mode:'scheduled-browse-comment',privateChat:{eligible:!chatReason,reason:chatReason,kind:opportunity?.kind??null},status:api.affectStatus()}}const reason=planCheck(s,cfg,full,now(),null);return {eligible:!reason&&!env.busy&&!env.networkPaused,reason:reason??(env.busy?'busy':env.networkPaused?'network':null),status:api.affectStatus()}},
     claimAffectInitiative(full,env={}){return claimTx(s=>{

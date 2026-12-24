@@ -28,7 +28,7 @@ import { execFileSync as recordQuotaSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { config } from '../lib/config.mjs'
 import { notifyEnabled } from '../lib/dm-text.mjs'
-import { validateShare } from '../lib/share-policy.mjs'
+import { validateShare, shareChannels } from '../lib/share-policy.mjs'
 import { NODE_EXE } from '../lib/nodebin.mjs'   // 2026-10-21：别用 process.execPath（Electron 里它是主程序 ✗）
 
 // ── 限额闸（B 档「限额自主」的代码强制部分，2026-10-14 主人选 B 档）────────────────
@@ -225,7 +225,7 @@ if (ONCE) {
 }
 
 // Only active video shares are subject to this policy, never ordinary replies.
-if (SHARE && !parent && type === '1' && config().share?.via === 'comment' && config().share?.aiCommentGuard === true) {
+ if (SHARE && !parent && type === '1' && shareChannels(config().share).includes('comment') && config().share?.aiCommentGuard === true) {
   const result = decision(String(bvid??''), String(oid))
   console.log('[评论检查] '+JSON.stringify(result))
   if (!result.allow) {

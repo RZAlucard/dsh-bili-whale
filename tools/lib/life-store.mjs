@@ -24,6 +24,7 @@ import {rebuildIndex, indexCandidates, terms} from './memory-index.mjs'
 import {draftForm} from './expression-delivery.mjs'
 import {chatConfig} from './chat-config.mjs'
 import {inWindow} from './night-plan.mjs'
+import {shareViaKey} from './share-policy.mjs'
 
 const DAY=86400000
 export const fingerprint = text => crypto.createHash('sha256').update(String(text).normalize('NFKC').replace(/\s+/g,' ').trim()).digest('hex')
@@ -129,7 +130,7 @@ export function createLifeStore({dshHome=WHALE_HOME,account='',owner='',ownerNam
       if(!request.auto||!job||job.status!=='sending'||job.draftId!==request.draftId||now()-job.at>300000||!inWindow(full.night??{},now())||!lifeConfig(full.life).enabled||s.settings.paused||lifeConfig(full.life).paused||job.ownerAt!==(s.affect?.lastOwnerAt??0)||
         (job.kind==='dynamic'?(!chat.dynamic||request.channel!=='dynamic'||chat.dynamicDailyMax<1):(!chat.shareReply||request.channel!=='dm'||s.affect?.initiativeBlocked)))return {allow:false,reason:'社交任务已取消、过期或设置变化'}
     }
-    if(request.auto&&request.share&&currentFull&&(currentFull.share?.enabled===false||(request.affectShareRoute!==undefined&&String(currentFull.share?.via??'dm')!==request.affectShareRoute)||s.affect?.initiativeBlocked))return {allow:false,reason:'分享出口、开关或主动联系许可已变化'}
+    if(request.auto&&request.share&&currentFull&&(currentFull.share?.enabled===false||(request.affectShareRoute!==undefined&&shareViaKey(currentFull.share)!==request.affectShareRoute)||s.affect?.initiativeBlocked))return {allow:false,reason:'分享出口、开关或主动联系许可已变化'}
     const affectReason=affectSendCheck(s,request,currentFull?lifeConfig(currentFull.life):cfg,currentFull??{},now());if(affectReason)return {allow:false,reason:affectReason}
     if(!cfg.enabled)return {allow:true}
     if(request.auto&&(cfg.paused||s.settings.paused)) return {allow:false,reason:'主动活动已暂停'}
@@ -223,7 +224,7 @@ export function createLifeStore({dshHome=WHALE_HOME,account='',owner='',ownerNam
     reserve(request){return tx(s=>{
       const verdict=inspect(s,request);if(!verdict.allow)throw Error(verdict.reason)
       const token=id();s.pending[token]={...request,text:str(request.text,16000),hash:verdict.hash??fingerprint(request.text),at:now(),status:'uncertain',phase:'prepared',operationId:token,policyRevision:s.settings.policyRevision??0}
-      const full=typeof fullConfig==='function'?fullConfig():fullConfig;if(request.auto&&request.share&&full)s.pending[token].affectShareRoute=String(full.share?.via??'dm')
+      const full=typeof fullConfig==='function'?fullConfig():fullConfig;if(request.auto&&request.share&&full)s.pending[token].affectShareRoute=shareViaKey(full.share)
       bindAffectSend(s,s.pending[token],now())
       return token
     })},

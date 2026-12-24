@@ -1,4 +1,16 @@
 // Both comment and DM sharing must obey the same user settings.
+// share.via 支持字符串（旧配置）或数组（多选）：dm = B站私信，comment = 公开评论 @ 我
+export function shareChannels(shareOrVia) {
+  const via = shareOrVia && !Array.isArray(shareOrVia) && typeof shareOrVia === 'object' ? shareOrVia.via : shareOrVia
+  const raw = Array.isArray(via) ? via : [via]
+  const picked = ['dm', 'comment'].filter((channel) => raw.includes(channel))
+  return picked.length ? picked : ['dm']
+}
+
+export function shareViaKey(shareOrVia) {
+  return shareChannels(shareOrVia).join('+')
+}
+
 export function validateShare(cfg, { reason, score, rank = 1 }) {
   if (cfg.share?.enabled === false) throw new Error('分享已关闭（share.enabled=false）')
   if (typeof reason !== 'string' || reason.trim().length < 8) throw new Error('分享需要 --reason（至少 8 字）')

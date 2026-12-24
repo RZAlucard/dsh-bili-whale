@@ -13,7 +13,7 @@ let checks = 0
 const pass = message => { checks++; console.log(`PASS ${message}`) }
 
 assert.ok(source.includes('section("待审核回复", h(PendingEditor))'), 'PendingEditor 未挂载到设置页')
-assert.ok(source.includes('cfg.life?.publicComment === false && cfg.share?.via === "comment"'), '缺少 comment 分享与禁止公开评论的联动条件')
+assert.ok(source.includes('cfg.life?.publicComment === false && shareChannelsOf(cfg.share).includes("comment")'), '缺少 comment 分享与禁止公开评论的联动条件')
 assert.match(source, /公开评论分享也会被一并禁止/)
 pass('PendingEditor 设置页挂载与公开评论联动提示')
 

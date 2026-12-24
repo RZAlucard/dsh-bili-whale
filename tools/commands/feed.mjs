@@ -3,6 +3,7 @@ import {apiGet} from '../lib/bili-api.mjs'
 import { favoriteItems } from '../lib/favorites.mjs'
 import { HOME } from '../lib/paths.mjs'
 import { preferenceMatches, preferenceSearch } from '../lib/feed-preferences.mjs'
+import { shareChannels } from '../lib/share-policy.mjs'
 import { legacyVideoIndex } from '../lib/legacy-index.mjs'
 import { lifeStore } from '../lib/life-runtime.mjs'
 const life = lifeStore()
@@ -216,7 +217,7 @@ const preferenceSnapshot=life.read()
 const browsing=affectBrowsing(preferenceSnapshot.affect,Date.now(),{...life.policy.affect,enabled:life.policy.enabled&&!life.policy.paused&&!preferenceSnapshot.settings.paused&&life.policy.affect.enabled})
 const allowedCandidate=x=>!dislike.some(p=>preferenceMatches(x.t,p))&&!earlyExcluded.has(x.bv)&&!life.preferences({title:x.t,author:x.mid,bvid:x.bv},'watch',preferenceSnapshot).excluded&&!(selfName&&String(x.up??'').includes(selfName))&&String(config().self?.mid??'')!==String(x.mid)&&(!looksLikeJunk(x)||hitsOf(x.t).length>=2)
 const activeInterests=[...new Set((explicitKeywords.length?explicitKeywords:prefs).map(preferenceSearch).filter(Boolean))]
-const sharing=config().share?.via==='comment'&&config().share?.enabled!==false?affectInterestOrder(preferenceSnapshot.affect,activeInterests,Date.now(),{...life.policy.affect,enabled:life.policy.enabled&&!life.policy.paused&&!preferenceSnapshot.settings.paused&&life.policy.affect.enabled}):{keywords:activeInterests,shareReady:false,shareInterests:[]}
+    const sharing=shareChannels(config().share).includes('comment')&&config().share?.enabled!==false?affectInterestOrder(preferenceSnapshot.affect,activeInterests,Date.now(),{...life.policy.affect,enabled:life.policy.enabled&&!life.policy.paused&&!preferenceSnapshot.settings.paused&&life.policy.affect.enabled}):{keywords:activeInterests,shareReady:false,shareInterests:[]}
 browsing.shareReady=sharing.shareReady;browsing.shareInterests=sharing.shareInterests
 const annotate=x=>{const evidence=interestEvidence(x,activeInterests);return {...x,interestMatches:evidence.map(e=>e.preference),interestEvidence:evidence}}
 const preliminary={...pipeline,minDuration:0,maxDuration:Number.MAX_SAFE_INTEGER}
