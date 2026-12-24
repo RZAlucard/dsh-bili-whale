@@ -2,7 +2,7 @@ import {styleContext} from '../lib/corpus-runtime.mjs'
 import {checkHard,HARD_RULE_IDS} from '../lib/expression-hard.mjs'
 import { compareExpressions } from '../lib/expression-eval.mjs'
 import { NODE_EXE } from '../lib/nodebin.mjs'
-import { DSH_HOME } from '../lib/paths.mjs'
+import { WHALE_HOME } from '../lib/paths.mjs'
 import { migrateLegacy } from '../lib/life-migration.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -29,9 +29,9 @@ async function bindLegacyCli(store,name,rest){
 }
 try{
   if(cmd==='pause'||cmd==='resume')json(await store.pause(cmd==='pause'))
-  else if(cmd==='session-audit')json(sessionAudit(DSH_HOME,config()))
+  else if(cmd==='session-audit')json(sessionAudit(WHALE_HOME,config()))
   else if(cmd==='cleanup-sessions'){
-    const args=[arg,...rest],i=args.indexOf('--keep');json(cleanupSessions(DSH_HOME,config(),{keep:i<0?3:Number(args[i+1]),apply:args.includes('--apply')}))
+    const args=[arg,...rest],i=args.indexOf('--keep');json(cleanupSessions(WHALE_HOME,config(),{keep:i<0?3:Number(args[i+1]),apply:args.includes('--apply')}))
   }
   else if(cmd==='rules')json(HARD_RULE_IDS)
   else if(cmd==='check'){const i=input(arg),result=checkHard(i.text,i.scene,lifeConfig(config().life));json(result);if(!result.ok)process.exitCode=2}
@@ -75,7 +75,7 @@ try{
   // 把外部/旧资料写成 observed 事件 —— 归纳只吃 received/observed/video-read/sent/activity-result，
   // 有了这个入口，旧本子里要保留的句子才能进归纳（reflect/diary 都不在归纳的集合里）
   else if(cmd==='observe')json(await store.record('observed',{...input(arg),origin:String((rest.find(x=>x.startsWith('--origin='))??'').slice(9)||'model')}))
-  else if(cmd==='migrate')json(await migrateLegacy(store,DSH_HOME,{dryRun:arg!=='--apply'}))
+  else if(cmd==='migrate')json(await migrateLegacy(store,WHALE_HOME,{dryRun:arg!=='--apply'}))
   else if(cmd==='export')json(store.export())
   else if(cmd==='close')json(await store.closeThread(arg,rest.join(' ')||'completed'))
   else if(cmd==='agenda-add')json(await store.agendaAdd([arg,...rest].join(' ')))

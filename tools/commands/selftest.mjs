@@ -2,7 +2,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import {spawnSync} from 'node:child_process'
 import {fileURLToPath} from 'node:url'
-import {HOME, DSH_HOME, configPath} from '../lib/paths.mjs'
+import {HOME, WHALE_HOME, configPath} from '../lib/paths.mjs'
 import {NODE_EXE} from '../lib/nodebin.mjs'
 import {config} from '../lib/config.mjs'
 import {expressionPrompt} from '../lib/expression.mjs'
@@ -43,7 +43,7 @@ try {
 } catch {
   line(NO, '配置文件', configPath + '（缺失或不合法，请检查「设置 → 养鱼」）')
 }
-line(fs.existsSync(DSH_HOME) ? OK : NO, '目录 DSH_HOME', DSH_HOME)
+line(fs.existsSync(WHALE_HOME) ? OK : NO, '插件数据目录', WHALE_HOME)
 
 try {
   const result = spawnSync(NODE_EXE, [fileURLToPath(new URL('./deps.mjs', import.meta.url)), '--json'], {

@@ -45,6 +45,8 @@ const out = await r.json()
 const hints = { 0: '成功', '-101': '未登录', '-111': 'csrf 不对', '-403': '权限不足（不是自己的评论）', '-404': '无此项', 12022: '已经被删除了' }
 console.log(`\n[go] HTTP ${r.status}  code=${out.code} ${out.message ?? ''}   ${hints[out.code] ?? ''}`)
 if (out.code === 0) {
-  fs.appendFileSync(dshPath('whale-log.jsonl'), JSON.stringify({ at: new Date().toISOString(), kind: 'comment-del', target: String(rpid), note: `oid=${oid}${bvid ? ' bvid=' + bvid : ''}` }) + '\n')
+  const logFile = dshPath('whale-log.jsonl')
+  fs.mkdirSync(path.dirname(logFile), { recursive: true })
+  fs.appendFileSync(logFile, JSON.stringify({ at: new Date().toISOString(), kind: 'comment-del', target: String(rpid), note: `oid=${oid}${bvid ? ' bvid=' + bvid : ''}` }) + '\n')
 }
 process.exit(out.code === 0 ? 0 : 1)

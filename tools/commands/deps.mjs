@@ -1,6 +1,6 @@
 import { HOME } from '../lib/paths.mjs'
 import { guardedFetch as fetch, trafficGuard } from '../lib/traffic.mjs'
-import { dshPath } from '../lib/paths.mjs'
+import { dshPath, WHALE_HOME } from '../lib/paths.mjs'
 // 依赖体检（2026-10-17 加）：装完之后让 agent 自己跑一次，确认"能不能用"
 //
 // 用法：
@@ -81,7 +81,7 @@ items.push({
 // ④ 可写的家目录（放 cookie/配额/日记）
 let dirOk = false
 try {
-  const d = path.join(HOME, '.bili-ai')
+  const d = WHALE_HOME
   fs.mkdirSync(d, { recursive: true })
   const probe = path.join(d, '.write-probe')
   fs.writeFileSync(probe, 'ok'); fs.unlinkSync(probe)
@@ -102,7 +102,7 @@ try {
   items.push({ name: 'node 运行时', ok: false, detail: '检查失败：' + String(e?.message ?? e).slice(0, 80), fix: '设置 DSH_NODE' })
 }
 
-items.push({ name: '数据目录可写', ok: dirOk, detail: path.join(HOME, '.bili-ai'), fix: '检查该目录权限' })
+items.push({ name: '数据目录可写', ok: dirOk, detail: WHALE_HOME, fix: '检查该目录权限' })
 // 2026-10-22：把「接口缓存 / 熔断」现状也列出来 ——
 //   被 412 限流时最想知道的就是「还要等多久」和「缓存里还有多少能撑」
 try {

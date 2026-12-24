@@ -16,7 +16,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
 import { acquireProcessLock } from './process-lock.mjs'
-import { DSH_HOME } from './paths.mjs'
+import { WHALE_HOME } from './paths.mjs'
 import { LIFE_DEFAULTS, lifeConfig } from './life-config.mjs'
 import {checkHard,hardMessage} from './expression-hard.mjs'
 import {compileContext, visible, applicable, validatePolicy, digest, assertScene} from './memory-context.mjs'
@@ -30,7 +30,7 @@ export const fingerprint = text => crypto.createHash('sha256').update(String(tex
 const id = () => crypto.randomUUID()
 const str=(v,n=4000)=>String(v??'').slice(0,n)
 const date=at=>new Date(at).toLocaleDateString('sv-SE')
-export function createLifeStore({dshHome=DSH_HOME,account='',owner='',ownerName='',config=LIFE_DEFAULTS,fullConfig=null,now=Date.now}={}) {
+export function createLifeStore({dshHome=WHALE_HOME,account='',owner='',ownerName='',config=LIFE_DEFAULTS,fullConfig=null,now=Date.now}={}) {
   const cfg=lifeConfig(config)
   const dir=path.join(dshHome,'whale-life',fingerprint(account+'|'+owner).slice(0,24)),file=path.join(dir,'state.json')
   const checkpointFile=path.join(dir,'checkpoint.json')
