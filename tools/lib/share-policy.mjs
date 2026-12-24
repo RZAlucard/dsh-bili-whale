@@ -11,6 +11,12 @@ export function shareViaKey(shareOrVia) {
   return shareChannels(shareOrVia).join('+')
 }
 
+/** 已启用且填了昵称的朋友（保持配置顺序、去重；主人昵称不重复 @）。 */
+export function shareFriendNames(cfgOrList) {
+  const list = Array.isArray(cfgOrList?.friends) ? cfgOrList.friends : Array.isArray(cfgOrList) ? cfgOrList : []
+  return [...new Set(list.filter((f) => f && f.enabled !== false).map((f) => String(f.name ?? '').trim()).filter(Boolean))]
+}
+
 export function validateShare(cfg, { reason, score, rank = 1 }) {
   if (cfg.share?.enabled === false) throw new Error('分享已关闭（share.enabled=false）')
   if (typeof reason !== 'string' || reason.trim().length < 8) throw new Error('分享需要 --reason（至少 8 字）')

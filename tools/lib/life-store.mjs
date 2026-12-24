@@ -24,7 +24,7 @@ import {rebuildIndex, indexCandidates, terms} from './memory-index.mjs'
 import {draftForm} from './expression-delivery.mjs'
 import {chatConfig} from './chat-config.mjs'
 import {inWindow} from './night-plan.mjs'
-import {shareViaKey} from './share-policy.mjs'
+import {shareViaKey, shareFriendNames} from './share-policy.mjs'
 
 const DAY=86400000
 export const fingerprint = text => crypto.createHash('sha256').update(String(text).normalize('NFKC').replace(/\s+/g,' ').trim()).digest('hex')
@@ -174,7 +174,8 @@ export function createLifeStore({dshHome=WHALE_HOME,account='',owner='',ownerNam
       if(draft&&draft.policyRevision!==(s.settings.policyRevision??0))return {allow:false,reason:'草稿使用旧策略，请重新生成'}
       if(!draft||draft.status!=='pending'||now()-draft.at>DAY)return {allow:false,reason:'草稿不存在、未定稿、过期或已发送；请检查 finalize 输出的 ID'}
       if(draft.delivery?.channel&&draft.delivery.channel!==request.channel)return {allow:false,reason:'草稿通道不一致'}
-      const expected=draftForm(draft,{share:!!request.share&&!request.affectPlanId,ownerName:request.ownerName??ownerName})
+      const fullForDraft=typeof fullConfig==='function'?fullConfig():fullConfig
+      const expected=draftForm(draft,{share:!!request.share&&!request.affectPlanId,ownerName:request.ownerName??ownerName,friendNames:shareFriendNames(fullForDraft)})
       if(expected!==request.text)return {allow:false,reason:'草稿正文与最终发送正文不一致；使用 --draft <ID>，移除重复正文参数；修改请先 revise 一次'}
       for(const [key,actual] of [['target',request.target],['scene',request.scene],['thread',request.thread??''],['parent',String(request.parent??'')]])if(draft[key]!==actual)return {allow:false,reason:'草稿 '+key+' 不一致；已固化为 '+String(draft[key])+'，请只用 --draft 读取坐标，或重新创建正确目标的草稿'}
     }else if(cfg.requireDraft&&request.auto&&!attachmentAuthorization?.draftId)return {allow:false,reason:'自主发言需要 expression 草稿凭据；先 expression prepare <JSON文件> → finalize <ID>，再 comment/dm --draft <ID> --dry → --go'}
