@@ -17,6 +17,28 @@ export function shareFriendNames(cfgOrList) {
   return [...new Set(list.filter((f) => f && f.enabled !== false).map((f) => String(f.name ?? '').trim()).filter(Boolean))]
 }
 
+export function friendKeywords(friend) {
+  const raw = Array.isArray(friend?.keywords) ? friend.keywords : String(friend?.keywords ?? '').split(/[,，、\n]/)
+  return [...new Set(raw.map((k) => String(k ?? '').trim()).filter(Boolean))]
+}
+
+/** 按视频内容（标题/简介/分区/分P标题）匹配：只有关键词命中的已启用朋友才被 @。 */
+export function shareMatchedFriendNames(cfg, haystack) {
+  const text = String(haystack ?? '').toLowerCase()
+  if (!text.trim()) return []
+  const list = Array.isArray(cfg?.friends) ? cfg.friends : []
+  return [...new Set(list
+    .filter((f) => f && f.enabled !== false && String(f.name ?? '').trim())
+    .filter((f) => friendKeywords(f).some((kw) => text.includes(kw.toLowerCase())))
+    .map((f) => String(f.name).trim()))]
+}
+
+/** 配置里所有填了昵称的朋友名字（用于清掉未命中/已关闭朋友的 @）。 */
+export function allFriendNames(cfg) {
+  const list = Array.isArray(cfg?.friends) ? cfg.friends : []
+  return [...new Set(list.map((f) => String(f?.name ?? '').trim()).filter(Boolean))]
+}
+
 export function validateShare(cfg, { reason, score, rank = 1 }) {
   if (cfg.share?.enabled === false) throw new Error('分享已关闭（share.enabled=false）')
   if (typeof reason !== 'string' || reason.trim().length < 8) throw new Error('分享需要 --reason（至少 8 字）')

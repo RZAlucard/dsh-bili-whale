@@ -1,23 +1,24 @@
 // Immutable send coordinates and deterministic platform prefix, shared by
 // finalization and both transports. No fuzzy stripping of mentions or body text.
-import { shareFriendNames } from './share-policy.mjs'
-export function shareText(text,ownerName,friendNames=[]) {
+export function shareText(text,ownerName,friendNames=[],dropNames=[]) {
   if(!ownerName)throw Error('分享需要 owner.name；请先在设置页填写主人昵称')
   const owner=String(ownerName).trim()
   const friends=[...new Set((Array.isArray(friendNames)?friendNames:[friendNames]).map(n=>String(n??'').trim()).filter(n=>n&&n!==owner))]
+  const dropped=[...new Set((Array.isArray(dropNames)?dropNames:[dropNames]).map(n=>String(n??'').trim()).filter(n=>n&&n!==owner&&!friends.includes(n)))]
   const names=[owner,...friends]
+  const removable=[...new Set([...names,...dropped])]
   let rest=String(text??'').trim()
-  // 固定前缀：@主人 + 全部已启用朋友（名单顺序）。先剥掉开头已有的这些 @ 前缀，避免重复。
+  // 前缀固定为 @主人 + 关键词命中的朋友（按名单顺序）；未命中的朋友 @ 会被清掉。
   let changed=true
   while(changed){
     changed=false
-    for(const name of names){
+    for(const name of removable){
       const token='@'+name
       if(rest.startsWith(token)&&(rest.length===token.length||/\s/.test(rest[token.length]))){rest=rest.slice(token.length).trimStart();changed=true;break}
     }
   }
   // 正文中重复出现的这些 @ 也收归到固定前缀，保证只出现一次、顺序固定
-  for(const name of names){
+  for(const name of removable){
     const escaped=name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')
     rest=rest.replace(new RegExp('@'+escaped+'(?=\\s|$)','g'),' ')
   }
@@ -43,7 +44,7 @@ export function freezeDelivery(draft,cfg={}) {
     if(!/^https:\/\/(?:www\.)?bilibili\.com\//.test(result.referer))throw Error('评论草稿 referer 必须是 B站 HTTPS 页面')
     // Finalize displays both permitted transport forms when share is unspecified.
     if(!result.parent&&result.share!==false&&cfg.owner?.name){
-      try{result.shareText=shareText(draft.text,cfg.owner.name,shareFriendNames(cfg));result.ownerName=String(cfg.owner.name)}
+      try{result.shareText=shareText(draft.text,cfg.owner.name);result.ownerName=String(cfg.owner.name)}
       catch(e){if(result.share===true)throw e;result.shareError=e.message}
     }
     if(result.share===true&&!result.shareText)throw Error('分享只能是主评论，且需配置主人昵称')
@@ -56,14 +57,14 @@ export function freezeDelivery(draft,cfg={}) {
   }
   return result
 }
-export function draftForm(draft,{share=false,ownerName='',friendNames=[]}={}) {
+export function draftForm(draft,{share=false,ownerName='',friendNames=[],dropNames=[]}={}) {
   const d=draft.delivery
-  if(!d)return share?shareText(draft.text,ownerName,friendNames):draft.text // v1 compatibility
+  if(!d)return share?shareText(draft.text,ownerName,friendNames,dropNames):draft.text // v1 compatibility
   if(d.share!==null&&d.share!==share)throw Error('分享方式与已定稿不一致；请使用定稿输出的发送方式')
   if(share&&d.channel==='comment'){
-    const expected=shareText(draft.text,ownerName,friendNames)
-    if(!d.shareText||d.ownerName!==ownerName||d.shareText!==expected)throw Error('主人昵称/朋友名单或分享前缀已变化；请重新核对并创建草稿')
-    return d.shareText
+    const base=shareText(draft.text,ownerName)
+    if(!d.shareText||d.ownerName!==ownerName||d.shareText!==base)throw Error('主人昵称或分享前缀已变化；请重新核对并创建草稿')
+    return shareText(base,ownerName,friendNames,dropNames)
   }
   return d.text
 }
@@ -83,7 +84,7 @@ export function commentFromDraft(store,args,cfg) {
   const d=getDraft(store,String(args.get('draft')),'comment'),delivery=d.delivery??freezeDelivery(d,cfg)
   const share=args.has('share')||delivery.share===true
   if(share&&delivery.parent)throw Error('楼中楼草稿不能当分享主评论发送')
-  const text=draftForm(d,{share,ownerName:String(cfg.owner?.name??''),friendNames:shareFriendNames(cfg)})
+  const text=draftForm(d,{share,ownerName:String(cfg.owner?.name??'')})
   for(const key of ['oid','bvid','type','root','parent','referer']){
     let supplied=args.get(key)
     if(key==='root'&&String(supplied)==='0')supplied=delivery.parent||''

@@ -28,7 +28,8 @@ import { execFileSync as recordQuotaSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { config } from '../lib/config.mjs'
 import { notifyEnabled } from '../lib/dm-text.mjs'
-import { validateShare, shareChannels, shareFriendNames } from '../lib/share-policy.mjs'
+import { validateShare, shareChannels, shareMatchedFriendNames, allFriendNames } from '../lib/share-policy.mjs'
+import { apiGet } from '../lib/bili-api.mjs'
 import { NODE_EXE } from '../lib/nodebin.mjs'   // 2026-10-21：别用 process.execPath（Electron 里它是主程序 ✗）
 
 // ── 限额闸（B 档「限额自主」的代码强制部分，2026-10-14 主人选 B 档）────────────────
@@ -173,7 +174,7 @@ if (SHARE) {
   try { validateShare(config(), { reason: args.get('reason'), score: args.get('score'), rank: args.get('rank') ?? 1 }) }
   catch (e) { console.error(e.message); process.exit(2) }
 
-  try {message=shareText(message,ow.name,shareFriendNames(config()))} catch(e){console.error(e.message);process.exit(2)}
+  try {message=shareText(message,ow.name)} catch(e){console.error(e.message);process.exit(2)}
 }
 
 
@@ -260,6 +261,30 @@ const cookieHeader = `SESSDATA=${cred.sessdata}; bili_jct=${cred.bili_jct}; buvi
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
 const referer = refererArg !== '' ? refererArg : `https://www.bilibili.com/video/${bvid}/`
 
+// 按关键词匹配朋友：只有相关关键词命中视频内容（标题/简介/分区/分P）的已启用朋友才会被 @
+let shareMatchedFriends = [], shareDropFriends = []
+if (SHARE) {
+  let haystack = '', metaNote = ''
+  if (bvid) {
+    try {
+      const info = await apiGet('https://api.bilibili.com/x/web-interface/view?bvid=' + encodeURIComponent(String(bvid)), {
+        'user-agent': UA, referer: 'https://www.bilibili.com/', cookie: cookieHeader,
+      })
+      if (Number(info?.code) === 0 && info.data) {
+        const d = info.data
+        haystack = [d.title, d.desc, d.tname, d.tname_v2, d.dynamic, ...(Array.isArray(d.pages) ? d.pages.map(p => p?.part ?? '') : [])].filter(Boolean).join('\n')
+      } else metaNote = '视频信息读取失败：' + String(info?.message ?? info?.code ?? '无数据')
+    } catch (e) { metaNote = '视频信息读取失败：' + String(e?.message ?? e) }
+  } else metaNote = '缺少 bvid'
+  const shareCfg = config(), shareOwner = String(shareCfg.owner?.name ?? '').trim()
+  shareMatchedFriends = shareMatchedFriendNames(shareCfg, haystack)
+  shareDropFriends = allFriendNames(shareCfg).filter(name => name !== shareOwner && !shareMatchedFriends.includes(name))
+  message = shareText(message, shareOwner, shareMatchedFriends, shareDropFriends)
+  console.log('\n[朋友匹配] ' + (haystack
+    ? (shareMatchedFriends.length ? '关键词命中：' + shareMatchedFriends.map(n => '@' + n).join(' ') : '没有朋友的关键词命中，只 @主人')
+    : '无法读取视频信息（' + metaNote + '），只 @主人'))
+}
+
 // ---- WBI signing (harmless if the endpoint does not ask for it) -------------
 const MIXIN_TAB = [46,47,18,2,53,8,23,32,15,50,10,31,58,3,45,35,27,43,5,49,33,9,42,19,29,28,14,39,12,38,41,13,37,48,7,16,24,55,40,61,26,17,0,1,60,51,30,4,22,25,54,21,56,59,6,63,57,62,11,36,20,34,44,52]
 const keyOf = (u) => u.slice(u.lastIndexOf('/') + 1, u.lastIndexOf('.'))
@@ -329,7 +354,7 @@ console.log(`  正文长度 ${message.length} 字符（上限 1000）；oid=${oi
   }
 }
 
-const lifeRequest={channel:'comment',scene:parent?'reply':'public-comment',target:String(bvid||oid),thread:threadKey(type,oid,root),parent:String(parent??''),text:String(message),auto:AUTO||SHARE,share:SHARE,video:bvid,draftId:args.get('draft')}
+const lifeRequest={channel:'comment',scene:parent?'reply':'public-comment',target:String(bvid||oid),thread:threadKey(type,oid,root),parent:String(parent??''),text:String(message),auto:AUTO||SHARE,share:SHARE,video:bvid,draftId:args.get('draft'),shareMatchedFriends,shareDropFriends}
 const lifeGuard=await guardSend(lifeRequest,{dry})
 if (dry) {
   if (PIC) {
