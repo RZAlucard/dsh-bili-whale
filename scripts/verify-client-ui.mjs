@@ -12,7 +12,15 @@ const source = fs.readFileSync(file, 'utf8')
 let checks = 0
 const pass = message => { checks++; console.log(`PASS ${message}`) }
 
-assert.ok(source.includes('section("待审核回复", h(PendingEditor))'), 'PendingEditor 未挂载到设置页')
+assert.ok(source.includes('section("状态与待办", h(DeliveryPanel), h(PendingEditor)'), 'PendingEditor 未挂载到设置页「状态与待办」')
+for (const sectionText of [
+  'section("角色与人设", group("她是谁"))',
+  'section("分享与公开表达", h(ShareEditor, {cfg,set}), group("分享前检查"), group("公开表达")',
+  'section("互动与通知", h(ListenEditor, { cfg, set }), group("互动提醒"), h(NotifyEditor, { cfg, set, save }))',
+  'section("自主活动", h(PauseControl), group("主动联系与浏览"), group("自动记录"))',
+  'section("模型与会话", h(ModelPicker, { cfg, set }), group("会话设置"))',
+  'section("高级与数据", group("工具链"), h(LifePanel), h(CorpusPanel))',
+]) assert.ok(source.includes(sectionText), `设置页分类缺失或不匹配：${sectionText}`)
 assert.ok(source.includes('cfg.life?.publicComment === false && shareChannelsOf(cfg.share).includes("comment")'), '缺少 comment 分享与禁止公开评论的联动条件')
 assert.match(source, /公开评论分享也会被一并禁止/)
 pass('PendingEditor 设置页挂载与公开评论联动提示')
