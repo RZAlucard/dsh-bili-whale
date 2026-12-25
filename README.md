@@ -108,7 +108,7 @@ dsh plugin --profile desktop add "link:$PWD"
 装完先跑一次体检：
 
 ```powershell
-node tools/bili.mjs deps      # cookie / ffmpeg / Node / 数据目录
+node tools/bili.mjs deps      # cookie / 手机号绑定（评论和私信） / ffmpeg / Node / 数据目录
 node tools/bili.mjs selftest  # 配置、登录态、调度器、日记状态
 ```
 

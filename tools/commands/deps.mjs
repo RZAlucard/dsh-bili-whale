@@ -25,6 +25,7 @@ const items = []
 // ① 凭据（cookie）：**真去请求一次 nav** —— 只查"字段齐不齐"是不够的（cookie 会过期 ✗）
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
 let credOk = false, credNote = ''
+let mobileVerified = null
 try {
   const c = JSON.parse(fs.readFileSync(cred, 'utf8'))
   if (c.region === 'intl') {
@@ -36,6 +37,10 @@ try {
       headers: { 'user-agent': UA, referer: 'https://www.bilibili.tv/', origin: 'https://www.bilibili.tv', accept: 'application/json', ...(cookie ? { cookie } : {}) },
     })).json()
     credOk = user.code === 0 && user.data?.is_login === true
+    if (credOk) {
+      const mv = user.data?.mobile_verified
+      mobileVerified = mv === true || Number(mv) === 1 ? true : mv === false || Number(mv) === 0 ? false : null
+    }
     credNote = credOk
       ? `已登录：${user.data.nickname}（UID ${user.data.mid}）`
       : `cookie 无效：code=${user.code} ${user.message ?? ''} —— 重新在 www.bilibili.tv 登录后复制一次`
@@ -47,6 +52,7 @@ try {
         headers: { 'user-agent': UA, referer: 'https://www.bilibili.com/', cookie: `SESSDATA=${c.sessdata}; bili_jct=${c.bili_jct}; buvid3=${c.buvid3}` },
       })).json()
       credOk = nav.code === 0 && !!nav.data?.isLogin
+      if (credOk) mobileVerified = nav.data?.mobile_verified === true || Number(nav.data?.mobile_verified) === 1
       credNote = credOk
         ? `已登录：${nav.data.uname}（UID ${nav.data.mid}）`
         : `cookie 无效：code=${nav.code} ${nav.message ?? ''} —— 重新复制一次（选"长期/记住我"）`
@@ -58,6 +64,20 @@ items.push({
   ok: credOk,
   detail: credNote,
   fix: '请求保护暂停时等待恢复；只有明确登录失效时才重新填写凭据。体检无需在每次写操作前重复执行。',
+})
+items.push({
+  name: '手机号绑定（评论/私信）',
+  ok: credOk && mobileVerified === true,
+  detail: !credOk
+    ? '未登录或 B站 cookie 无效，无法检查手机号绑定'
+    : mobileVerified === true
+      ? '当前账号已绑定手机号 ✓ 可以评论/发私信'
+      : mobileVerified === false
+        ? '当前账号未绑定手机号 → B站会拒绝评论（61001）和私信（21015）'
+        : '登录接口没有返回手机绑定状态，无法确认；请到 B站账号安全页核对',
+  fix: mobileVerified === true
+    ? ''
+    : '用当前鱼账号登录 B站 → 账号安全 → 手机号，绑定后重新体检；鱼只能用独立小号，不能改用主人账号当鱼。',
 })
 
 // ② ffmpeg（抽帧看画面）
