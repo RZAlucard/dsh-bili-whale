@@ -84,7 +84,7 @@ if (!PIC && typeof opt.asset === 'string' && opt.asset) {
   try { PIC = resolveDmPicture({ root: album, assetId: opt.asset }).path }
   catch (e) { console.error('--asset 无法解析：' + e.message); process.exit(2) }
 }
-// QQ 通道：语义仍是「私信」（dm 草稿/分享额度/心情计划/社交任务/守卫都复用），只是实际运输换成 OneBot QQ 小号。
+// QQ 官方机器人：语义仍是「私信」（dm 草稿/分享额度/心情计划/社交任务/守卫都复用），实际运输换成 QQ 开放平台官方单聊 API。
 if (config().qq?.enabled === true) {
   const { runQQDm } = await import('../lib/qq-dm.mjs')
   await runQQDm({ opt, SHARE, AFFECT_PLAN, BV, MSG, PIC, DRY, GO, STATUS })

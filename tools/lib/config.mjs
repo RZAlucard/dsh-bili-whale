@@ -44,8 +44,8 @@ export const DEFAULTS = {
     dislike: ['带货', '擦边', '标题党', '纯搬运'],
   },
   notify: { type: 'none', url: '', template: 'text', cmd: '' },   // none | desktop | webhook | command（见 commands/notify.mjs）
-  // OneBot v11 / NapCat QQ 通道：启用后 dm 命令改走 QQ 私聊（B站只读浏览不变）
-  qq: { enabled: false, wsUrl: 'ws://127.0.0.1:3001', token: '', ownerId: '', selfId: '' },
+  // QQ 官方机器人（QQ 开放平台）单聊通道：启用后 dm 命令改走官方单聊 API（B站只读浏览不变）
+  qq: { enabled: false, appId: '', appSecret: '', ownerOpenId: '' },
   aliases: [],                  // 历史昵称（兜底用；当前昵称仍从 nav 动态读）
   // 使用者本人（分享型评论要 @ 的人）：mid 用于白名单/查询，name 用于正文里的 @昵称
   // （acc/info 查询会风控，所以 name 缓存一份；改过就用 thread 的 `@到:` 验一下）
