@@ -16,9 +16,13 @@ import { ffmpegInfo } from '../lib/ffmpeg.mjs'
 import { apiState } from '../lib/bili-api.mjs'
 import { cookiesToHeader } from '../../lib/credentials.js'
 import { createProxyFetch, detectProxyUrl } from '../lib/proxy-fetch.mjs'
+import { oneBotLoginInfo } from '../lib/onebot.mjs'
 
 const cred = path.join(HOME, '.bili-ai', 'credentials.json')
 const asJson = process.argv.includes('--json')
+let bootCfg = {}
+try { bootCfg = JSON.parse(fs.readFileSync(process.env.BILI_WHALE_CONFIG || dshPath('settings.json'), 'utf8')) } catch {}
+const qqEnabled = bootCfg.qq?.enabled === true
 
 const items = []
 
@@ -67,18 +71,43 @@ items.push({
 })
 items.push({
   name: '手机号绑定（评论/私信）',
-  ok: credOk && mobileVerified === true,
+  ok: credOk && (mobileVerified === true || qqEnabled),
   detail: !credOk
     ? '未登录或 B站 cookie 无效，无法检查手机号绑定'
     : mobileVerified === true
       ? '当前账号已绑定手机号 ✓ 可以评论/发私信'
       : mobileVerified === false
-        ? '当前账号未绑定手机号 → B站会拒绝评论（61001）和私信（21015）'
+        ? (qqEnabled
+          ? '当前 B站账号未绑定手机号（B站评论/私信不可用）；已启用 QQ 通道，发言走 QQ，不影响使用'
+          : '当前账号未绑定手机号 → B站会拒绝评论（61001）和私信（21015）')
         : '登录接口没有返回手机绑定状态，无法确认；请到 B站账号安全页核对',
   fix: mobileVerified === true
     ? ''
-    : '用当前鱼账号登录 B站 → 账号安全 → 手机号，绑定后重新体检；鱼只能用独立小号，不能改用主人账号当鱼。',
+    : (qqEnabled
+      ? '已启用 QQ 通道：B站只读、发言走 QQ 即可；若还想 B站评论/私信，用当前鱼账号登录 B站 → 账号安全 → 绑定手机号。'
+      : '用当前鱼账号登录 B站 → 账号安全 → 手机号，绑定后重新体检；鱼只能用独立小号，不能改用主人账号当鱼。'),
 })
+if (qqEnabled) {
+  const qq = bootCfg.qq ?? {}
+  let ok = false, detail = '', fix = ''
+  if (!/^wss?:\/\//i.test(String(qq.wsUrl ?? '')) || !/^\d{1,20}$/.test(String(qq.ownerId ?? ''))) {
+    detail = 'QQ 配置不完整：需要 ws:// 或 wss:// 地址和纯数字主人 QQ 号'
+    fix = '设置 → QQ 通道（OneBot）：填 wsUrl、主人 QQ 号（和可选鱼鱼 QQ），保存后重新体检'
+  } else {
+    try {
+      const info = await oneBotLoginInfo({ wsUrl: qq.wsUrl, token: qq.token ?? '', timeoutMs: 6000 })
+      const uid = String(info?.user_id ?? info?.userId ?? '')
+      const mismatch = qq.selfId && uid && String(qq.selfId) !== uid
+      ok = !!uid && !mismatch
+      detail = `OneBot 已连接：${info?.nickname || '（无昵称）'}（QQ ${uid || '未知'}）` + (mismatch ? `；与设置的鱼鱼 QQ ${qq.selfId} 不一致` : '')
+      fix = ok ? '' : '检查 NapCat 登录的是不是鱼鱼 QQ，或更正设置里的鱼鱼 QQ（自检号）'
+    } catch (e) {
+      detail = 'QQ OneBot 连接失败：' + String(e?.message ?? e).slice(0, 160)
+      fix = '确认 NapCat/QQ 小号已登录并开启正向 WebSocket（OneBot v11）；检查地址、Token、主人 QQ 和防火墙'
+    }
+  }
+  items.push({ name: 'QQ 通道（OneBot）', ok, detail, fix })
+}
 
 // ② ffmpeg（抽帧看画面）
 const ff = ffmpegInfo()

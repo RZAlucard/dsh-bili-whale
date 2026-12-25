@@ -84,6 +84,12 @@ if (!PIC && typeof opt.asset === 'string' && opt.asset) {
   try { PIC = resolveDmPicture({ root: album, assetId: opt.asset }).path }
   catch (e) { console.error('--asset 无法解析：' + e.message); process.exit(2) }
 }
+// QQ 通道：语义仍是「私信」（dm 草稿/分享额度/心情计划/社交任务/守卫都复用），只是实际运输换成 OneBot QQ 小号。
+if (config().qq?.enabled === true) {
+  const { runQQDm } = await import('../lib/qq-dm.mjs')
+  await runQQDm({ opt, SHARE, AFFECT_PLAN, BV, MSG, PIC, DRY, GO, STATUS })
+  process.exit(0)
+}
 const CRED = path.join(HOME, '.bili-ai', 'credentials.json')
 const QUOTA = path.join(HOME, '.bili-ai', 'dm-quota.json')
 // 2026-10-21：用共用凭据层（trim + 缺字段检查 + 错误码翻译）

@@ -4,7 +4,7 @@
 
 表达：expression prepare 候选.json；字段scene、target、text、taskId、sourceIds/claims，评论另填thread=type:oid:root和parent。expression revise ID 修改.txt最多一次；expression finalize ID取得固定delivery；comment/dm --draft ID --dry，再--go；不合适expression discard ID。requireDraft由本次配置决定，direct只是起草方式。
 公开互动：share.via 允许 comment 时（单值或数组多选），comment --share --auto --reason 原因 --score 分数 --rank 1，并核对真实BV/oid；aiCommentGuard开启时先ai-share sample BV，核对不可信rows后ai-share record BV 文件，只有allowed/insufficient继续。blocked/uncertain不补一次notify变相分享。分享型主评论固定以 `@主人` 开头，并按朋友的相关关键词匹配视频内容：只有命中的已启用朋友才在 @主人 后 @（按名单顺序，没命中只 @主人；程序会按视频信息核对补齐/去掉朋友 @）；还可按内容 @ 视频 UP 主或其他相关用户（写准确昵称；不在名单里的先用 whois <UID> 核实）。
-私人互动：share.via 允许 dm 时（单值或数组多选），dm --msg 含BV链接的正文 --share --target BV --reason 原因 --score 分数 --rank 1；只给主人。两种出口都允许时，同一视频只选一种合适的方式，不要评论和私信两边重复发。独白：comment --message 正文并带实际坐标，不加--share、不@主人、不带朋友 @ 前缀。全部写操作先--dry再--go，实际额度/偏好/未知发送检查优先，不能从规范推断额外权限。
+私人互动：share.via 允许 dm 时（单值或数组多选），dm --msg 含BV链接的正文 --share --target BV --reason 原因 --score 分数 --rank 1；只给主人。两种出口都允许时，同一视频只选一种合适的方式，不要评论和私信两边重复发。独白：comment --message 正文并带实际坐标，不加--share、不@主人、不带朋友 @ 前缀。启用 QQ 通道（qq.enabled=true）时：B 站只读，不要调用 comment / comment-del / dynamic 等公开发言；dm 命令实际通过 OneBot 发给主人 QQ（含草稿、心情计划、社交任务和 --share 额度都照旧），--msg 直接用要说的正文即可。全部写操作先--dry再--go，实际额度/偏好/未知发送检查优先，不能从规范推断额外权限。
 私信表情包：dm --msg 正文 --pic 图片路径 会先发文字、再发图片，各有独立回执；仅发图片用 dm --pic 图片路径。两种都先 --dry 再 --go。文字已成功而图片失败时不要重发正文；明确拒绝后可单独重试图片，结果未知时先核查回执。发送可能等待已配置的冷却，按阶段输出判断进度。
 收藏：fav BV --reason 原因（至少6字），同类至少2条时按工具要求--better；只留三个月后还想看且说得出原因的内容，额度以工具校验为准。
 写法：expression references 视频来源事件ID reaction|observation|question|technical-help|discussion；只用适合当前目的的参考。风格ID填styleRefIds，事实仍填sourceIds/claims。
